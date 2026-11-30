@@ -16,6 +16,23 @@ class HttpTestServerTest {
     private final OkHttpClient client = new OkHttpClient();
 
     @Test
+    void servesStatusCodesNotListedInJaxRsAndPreservesStandardReasonPhrases() throws Exception {
+        try (HttpTestServer server = new HttpTestServer(0)) {
+            server.start();
+            server.stubSequence("GET", "/status", List.of(response(422, ""), response(404, "")));
+            Request request = new Request.Builder().url(server.url("/status")).build();
+            try (Response result = client.newCall(request).execute()) {
+                Assertions.assertEquals(422, result.code());
+            }
+            try (Response result = client.newCall(request).execute()) {
+                Assertions.assertEquals(404, result.code());
+                Assertions.assertEquals("Not Found", result.message());
+            }
+            Assertions.assertTrue(server.unmatchedRequests().isEmpty());
+        }
+    }
+
+    @Test
     void matchesHeadersQueryAndBodyAndRecordsUnmatchedRequests() throws Exception {
         try (HttpTestServer server = new HttpTestServer(0)) {
             server.start();

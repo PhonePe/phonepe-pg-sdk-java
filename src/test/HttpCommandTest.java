@@ -76,8 +76,8 @@ public class HttpCommandTest extends BaseSetup {
             HttpCommand<Integer, String> command =
                     HttpCommand.<Integer, String>builder()
                             .hostURL("http://localhost:" + server.getPort())
-                            .client(okHttpClient)
-                            .objectMapper(mapper)
+                            .client(standardCheckoutClient.getOkHttpClient())
+                            .objectMapper(standardCheckoutClient.getObjectMapper())
                             .responseTypeReference(new TypeReference<Integer>() {})
                             .url("/testing")
                             .methodName(HttpMethodType.GET)

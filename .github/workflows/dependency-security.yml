@@ -29,7 +29,7 @@ jobs:
                   path: target/dependency-check-data
                   key: nvd-${{ runner.os }}-13-${{ github.run_id }}
                   restore-keys: nvd-${{ runner.os }}-13-
-            - name: Verify runtime and isolated test dependencies
+            - name: Verify runtime and test dependencies
               run: mvn -B -ntp -Pdependency-security verify
             - name: Upload security and test reports
               if: always()
@@ -38,8 +38,5 @@ jobs:
                   name: dependency-security-reports
                   path: |
                       target/dependency-check-report.*
-                      target/sdk-tests/target/dependency-check-report.*
-                      target/sdk-tests/build.log
-                      target/invoker-reports/
                       target/surefire-reports/
                   if-no-files-found: warn

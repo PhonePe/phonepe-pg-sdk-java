@@ -113,10 +113,11 @@ public final class HttpTestServer implements AutoCloseable {
 
     public record ResponseSpec(int status, Map<String, String> headers, String body) {
         private MockResponse toMockResponse() {
-            Status responseStatus = Objects.requireNonNull(Status.fromStatusCode(status));
-            MockResponse response = new MockResponse()
-                    .setStatus("HTTP/1.1 " + status + " " + responseStatus.getReasonPhrase())
-                    .setBody(body);
+            MockResponse response = new MockResponse().setResponseCode(status).setBody(body);
+            Status responseStatus = Status.fromStatusCode(status);
+            if (responseStatus != null) {
+                response.setStatus("HTTP/1.1 " + status + " " + responseStatus.getReasonPhrase());
+            }
             headers.forEach(response::setHeader);
             return response;
         }

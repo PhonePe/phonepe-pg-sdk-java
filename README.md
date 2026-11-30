@@ -204,19 +204,23 @@ Please ensure your code follows the project's coding standards and includes appr
 
 ### Building and dependency security
 
-Run `mvn -B -ntp verify` to format-check, package and test the SDK. Tests run in a
-separate Maven process against the packaged SDK; `mvn test` alone does not run
-the isolated suite. Use `mvn -B -ntp -Dsdk.test=CallbackTest verify` for a selected
-test. Test reports and SDK coverage remain under `target/surefire-reports` and
+Run `mvn -B -ntp test` to format-check and test the SDK, or `mvn -B -ntp verify`
+to also package it. Use `mvn -B -ntp -Dtest=CallbackTest test` for a selected
+test. Test reports and SDK coverage are under `target/surefire-reports` and
 `target/site/jacoco`.
 
-The isolated test harness uses OkHttp MockWebServer rather than WireMock's
-bundled browser assets and server dependency stack. The published SDK and
-test harness retain Java 17, Jackson 2.x, OkHttp 4.x and SLF4J 1.7 compatibility.
+Tests use test-scoped OkHttp MockWebServer rather than WireMock's bundled
+browser assets and server dependency stack. Test-only dependencies do not
+propagate to SDK consumers. The SDK retains Java 17, Jackson 2.x, OkHttp 4.x
+and SLF4J 1.7 compatibility.
 
 Run `mvn -B -ntp -Pdependency-security verify` to scan both runtime and test
 dependencies at every severity. Checks download the official public NVD JSON
-feeds and cache the database under `target/dependency-check-data`;
+feeds and cache the database under `target/dependency-check-data`. Scanner
+errors fail the build. Newly reported vulnerabilities, expired false-positive
+corrections and unused suppression rules can fail an otherwise unrelated PR;
+these failures require advisory review rather than automatically lowering the
+agreed all-severity threshold.
 
 ## License
 
