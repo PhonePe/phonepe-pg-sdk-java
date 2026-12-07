@@ -1,6 +1,6 @@
 # PhonePe B2B Payment Gateway SDK for Java
 
-[![Maven Central](https://img.shields.io/badge/Maven%20Central-v2.2.1-blue)](https://maven-badges.herokuapp.com/maven-central/com.phonepe/pg-sdk-java)
+[![Maven Central](https://img.shields.io/badge/Maven%20Central-v2.2.3-blue)](https://maven-badges.herokuapp.com/maven-central/com.phonepe/pg-sdk-java)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
@@ -36,7 +36,7 @@ Add the dependency to your project's POM file:
 <dependency>
     <groupId>com.phonepe</groupId>
     <artifactId>pg-sdk-java</artifactId>
-    <version>2.2.3</version>
+    <version>2.2.4</version>
 </dependency>
 ```
 
@@ -46,7 +46,7 @@ Add the following to your project's build.gradle file:
 
 ```gradle
 dependencies {
-    implementation 'com.phonepe:pg-sdk-java:2.2.3'
+    implementation 'com.phonepe:pg-sdk-java:2.2.4'
 }
 ```
 
@@ -201,6 +201,26 @@ Contributions to PG Java SDK are welcome! Here's how you can contribute:
 6. Open a Pull Request
 
 Please ensure your code follows the project's coding standards and includes appropriate tests.
+
+### Building and dependency security
+
+Run `mvn -B -ntp test` to format-check and test the SDK, or `mvn -B -ntp verify`
+to also package it. Use `mvn -B -ntp -Dtest=CallbackTest test` for a selected
+test. Test reports and SDK coverage are under `target/surefire-reports` and
+`target/site/jacoco`.
+
+Tests use test-scoped OkHttp MockWebServer rather than WireMock's bundled
+browser assets and server dependency stack. Test-only dependencies do not
+propagate to SDK consumers. The SDK retains Java 17, Jackson 2.x, OkHttp 4.x
+and SLF4J 1.7 compatibility.
+
+Run `mvn -B -ntp -Pdependency-security verify` to scan both runtime and test
+dependencies at every severity. Checks download the official public NVD JSON
+feeds and cache the database under `target/dependency-check-data`. Scanner
+errors fail the build. Newly reported vulnerabilities, expired false-positive
+corrections and unused suppression rules can fail an otherwise unrelated PR;
+these failures require advisory review rather than automatically lowering the
+agreed all-severity threshold.
 
 ## License
 
