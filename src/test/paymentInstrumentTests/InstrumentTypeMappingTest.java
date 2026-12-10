@@ -13,6 +13,8 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+package paymentInstrumentTests;
+
 import com.phonepe.sdk.pg.common.models.response.CallbackResponse;
 import com.phonepe.sdk.pg.common.models.response.OrderStatusResponse;
 import com.phonepe.sdk.pg.common.models.response.PaymentDetail;
@@ -26,7 +28,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class InstrumentTypeMappingTest extends BaseSetupWithOAuth {
+class InstrumentTypeMappingTest extends PaymentInstrumentBaseSetup {
 
     private static final List<String> PAYMENT_MODES = List.of(
             "UPI_COLLECT", "UPI_INTENT", "PPE_INTENT", "PPE_QR", "PPE_COLLECT",

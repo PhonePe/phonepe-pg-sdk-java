@@ -13,6 +13,8 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+package paymentInstrumentTests;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phonepe.sdk.pg.common.models.request.PgPaymentRequest;
 import com.phonepe.sdk.pg.common.models.request.instruments.CardPaymentV2Instrument;
@@ -30,7 +32,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import testsupport.HttpTestServer;
 
-public class HermesModelMappingTest extends BaseSetupWithOAuth {
+class HermesModelMappingTest extends PaymentInstrumentBaseSetup {
 
     private static final String AUTHORIZATION =
             "bc842c31a9e54efe320d30d948be61291f3ceee4766e36ab25fa65243cd76e0e";
