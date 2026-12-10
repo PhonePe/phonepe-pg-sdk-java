@@ -14,6 +14,8 @@
  *  limitations under the License.
  */
 
+package paymentInstrumentTests;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phonepe.sdk.pg.common.models.request.instruments.CardPaymentV2Instrument;
