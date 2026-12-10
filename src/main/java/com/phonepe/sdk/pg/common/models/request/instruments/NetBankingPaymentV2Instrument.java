@@ -15,6 +15,7 @@
  */
 package com.phonepe.sdk.pg.common.models.request.instruments;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.phonepe.sdk.pg.common.models.PgV2InstrumentType;
@@ -28,6 +29,7 @@ import lombok.EqualsAndHashCode;
 public class NetBankingPaymentV2Instrument extends PaymentV2Instrument {
 
 	private String bankId;
+	@JsonIgnore
 	private String merchantUserId;
 
 	@Builder

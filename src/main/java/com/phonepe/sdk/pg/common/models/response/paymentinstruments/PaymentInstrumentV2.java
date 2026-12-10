@@ -29,6 +29,7 @@ import lombok.NoArgsConstructor;
 		@JsonSubTypes.Type(name = "ACCOUNT", value = AccountPaymentInstrumentV2.class),
 		@JsonSubTypes.Type(name = "CREDIT_CARD", value = CreditCardPaymentInstrumentV2.class),
 		@JsonSubTypes.Type(name = "DEBIT_CARD", value = DebitCardPaymentInstrumentV2.class),
+		@JsonSubTypes.Type(name = "CORPORATE_NET_BANKING", value = CorporateNetBankingPaymentInstrumentV2.class),
 		@JsonSubTypes.Type(name = "CREDIT_LINE", value = CreditLinePaymentInstrumentV2.class)
 })
 @NoArgsConstructor
@@ -42,6 +43,6 @@ public abstract class PaymentInstrumentV2 {
 	}
 
 	public enum PaymentInstrumentType {
-		WALLET, EGV, ACCOUNT, CREDIT_CARD, DEBIT_CARD, NET_BANKING, CREDIT_LINE
+		WALLET, EGV, ACCOUNT, CREDIT_CARD, DEBIT_CARD, NET_BANKING, CORPORATE_NET_BANKING, CREDIT_LINE
 	}
 }
