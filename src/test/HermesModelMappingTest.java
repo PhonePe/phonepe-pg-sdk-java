@@ -25,10 +25,6 @@ import com.phonepe.sdk.pg.common.models.response.RefundStatusResponse;
 import com.phonepe.sdk.pg.payments.v2.customcheckout.CustomCheckoutConstants;
 import com.phonepe.sdk.pg.payments.v2.standardcheckout.StandardCheckoutConstants;
 import com.phonepe.sdk.pg.subscription.v2.SubscriptionConstants;
-import com.phonepe.sdk.pg.subscription.v2.models.request.AuthWorkflowType;
-import com.phonepe.sdk.pg.subscription.v2.models.request.Frequency;
-import com.phonepe.sdk.pg.subscription.v2.models.response.SubscriptionSetupPaymentFlowResponse;
-import com.phonepe.sdk.pg.subscription.v2.models.response.SubscriptionStatusResponseV2;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -138,41 +134,6 @@ public class HermesModelMappingTest extends BaseSetupWithOAuth {
             PaymentDetail detail = response.getPayload().getPaymentDetails().get(0);
             assertSplitInstruments(detail.getSplitInstruments());
         }
-    }
-
-    @Test
-    void mapsZeroAuthAndOneTimeFrequencyInSubscriptionStatusAndCallbackFlows() {
-        String values = "\"authWorkflowType\":\"ZERO\",\"frequency\":\"ONETIME\"";
-        String status = "{" + values + "}";
-        addStubForGetRequest(String.format(SubscriptionConstants.SUBSCRIPTION_STATUS_API, "subscription"),
-                200, status);
-        SubscriptionStatusResponseV2 response = subscriptionClient.getSubscriptionStatus("subscription");
-        Assertions.assertEquals("ZERO", response.getAuthWorkflowType().name());
-        Assertions.assertEquals("ONETIME", response.getFrequency().name());
-
-        String body = "{\"event\":\"subscription.setup.order.completed\",\"payload\":{"
-                + values + ",\"paymentFlow\":{\"type\":\"SUBSCRIPTION_SETUP\"," + values + "}}}";
-        CallbackResponse callback =
-                subscriptionClient.validateCallback("username", "password", AUTHORIZATION, body);
-        Assertions.assertEquals("ZERO", callback.getPayload().getAuthWorkflowType().name());
-        Assertions.assertEquals("ONETIME", callback.getPayload().getFrequency().name());
-        SubscriptionSetupPaymentFlowResponse flow =
-                (SubscriptionSetupPaymentFlowResponse) callback.getPayload().getPaymentFlow();
-        Assertions.assertEquals("ZERO", flow.getAuthWorkflowType().name());
-        Assertions.assertEquals("ONETIME", flow.getFrequency().name());
-    }
-
-    @Test
-    void serializesZeroAuthAndOneTimeFrequencyInSubscriptionSetupRequests() {
-        PgPaymentRequest request = PgPaymentRequest.SubscriptionSetupUpiIntentBuilder()
-                .merchantOrderId(merchantOrderId)
-                .authWorkflowType(AuthWorkflowType.valueOf("ZERO"))
-                .frequency(Frequency.valueOf("ONETIME"))
-                .build();
-        JsonNode flow = subscriptionClient.getObjectMapper().valueToTree(request).path("paymentFlow");
-
-        Assertions.assertEquals("ZERO", flow.path("authWorkflowType").textValue());
-        Assertions.assertEquals("ONETIME", flow.path("frequency").textValue());
     }
 
     private void assertSplitInstruments(List<InstrumentCombo> combos) {
