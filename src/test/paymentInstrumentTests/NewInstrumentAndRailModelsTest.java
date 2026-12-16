@@ -63,8 +63,8 @@ class NewInstrumentAndRailModelsTest {
         Assertions.assertEquals(instrument, other);
         Assertions.assertEquals(instrument.hashCode(), other.hashCode());
         Assertions.assertTrue(instrument.toString().contains("brn"));
-        Assertions.assertNotEquals(instrument, null);
-        Assertions.assertNotEquals(instrument, "other");
+        Assertions.assertFalse(instrument.equals(null));
+        Assertions.assertFalse(instrument.equals(new Object()));
 
         other.setArn("different");
         Assertions.assertNotEquals(instrument, other);
@@ -111,8 +111,8 @@ class NewInstrumentAndRailModelsTest {
         Assertions.assertEquals(rail, other);
         Assertions.assertEquals(rail.hashCode(), other.hashCode());
         Assertions.assertTrue(rail.toString().contains("utr"));
-        Assertions.assertNotEquals(rail, null);
-        Assertions.assertNotEquals(rail, "other");
+        Assertions.assertFalse(rail.equals(null));
+        Assertions.assertFalse(rail.equals(new Object()));
 
         PaymentRail parsed =
                 mapper.readValue("{\"type\":\"NACH\",\"utr\":\"u1\",\"x\":1}", PaymentRail.class);
@@ -170,8 +170,8 @@ class NewInstrumentAndRailModelsTest {
         Assertions.assertEquals(value, value);
         Assertions.assertEquals(value.hashCode(), value.hashCode());
         Assertions.assertNotEquals(value, different);
-        Assertions.assertNotEquals(value, null);
-        Assertions.assertNotEquals(value, "other");
+        Assertions.assertFalse(value.equals(null));
+        Assertions.assertFalse(value.equals(new Object()));
         Assertions.assertNotNull(value.toString());
     }
 }
