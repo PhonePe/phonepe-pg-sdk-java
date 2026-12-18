@@ -15,10 +15,8 @@
  */
 package com.phonepe.sdk.pg.common.models.request.instruments;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.phonepe.sdk.pg.common.models.PgV2InstrumentType;
 import lombok.Builder;
 import lombok.Data;
@@ -31,9 +29,7 @@ public class CardPaymentV2Instrument extends PaymentV2Instrument {
 
 	private String authMode;
 	private NewCardDetails cardDetails;
-	@JsonProperty("saveCard")
 	private boolean savedCard;
-	@JsonIgnore
 	private String merchantUserId;
 
 	@Builder

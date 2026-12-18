@@ -16,13 +16,7 @@
 
 package paymentInstrumentTests;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.phonepe.sdk.pg.common.models.request.instruments.CardPaymentV2Instrument;
-import com.phonepe.sdk.pg.common.models.request.instruments.NetBankingPaymentV2Instrument;
-import com.phonepe.sdk.pg.common.models.request.instruments.NewCardDetails;
-import com.phonepe.sdk.pg.common.models.request.instruments.TokenDetails;
-import com.phonepe.sdk.pg.common.models.request.instruments.TokenPaymentV2Instrument;
 import com.phonepe.sdk.pg.common.models.response.paymentinstruments.CorporateNetBankingPaymentInstrumentV2;
 import com.phonepe.sdk.pg.common.models.response.paymentinstruments.CreditLinePaymentInstrumentV2;
 import com.phonepe.sdk.pg.common.models.response.paymentinstruments.PaymentInstrumentV2;
@@ -118,60 +112,5 @@ class NewInstrumentAndRailModelsTest {
                 mapper.readValue("{\"type\":\"NACH\",\"utr\":\"u1\",\"x\":1}", PaymentRail.class);
         Assertions.assertTrue(parsed instanceof EnachPaymentRail);
         Assertions.assertEquals("u1", ((EnachPaymentRail) parsed).getUtr());
-    }
-
-    @Test
-    void requestInstrumentsKeepMerchantUserIdOutOfPayload() {
-        NewCardDetails card = NewCardDetails.builder().encryptedCardNumber("card").build();
-        CardPaymentV2Instrument cardInstrument =
-                CardPaymentV2Instrument.builder()
-                        .authMode("3DS")
-                        .merchantUserId("user")
-                        .cardDetails(card)
-                        .savedCard(true)
-                        .build();
-        JsonNode cardJson = mapper.valueToTree(cardInstrument);
-        Assertions.assertTrue(cardJson.path("saveCard").booleanValue());
-        Assertions.assertFalse(cardJson.has("savedCard"));
-        Assertions.assertFalse(cardJson.has("merchantUserId"));
-        assertEqualityContract(
-                cardInstrument,
-                CardPaymentV2Instrument.builder().authMode("3DS").merchantUserId("other").build());
-
-        TokenDetails token = TokenDetails.builder().encryptedToken("token").build();
-        TokenPaymentV2Instrument tokenInstrument =
-                TokenPaymentV2Instrument.builder()
-                        .authMode("3DS")
-                        .tokenDetails(token)
-                        .merchantUserId("user")
-                        .build();
-        Assertions.assertFalse(mapper.valueToTree(tokenInstrument).has("merchantUserId"));
-        assertEqualityContract(
-                tokenInstrument,
-                TokenPaymentV2Instrument.builder().authMode("3DS").merchantUserId("other").build());
-
-        NetBankingPaymentV2Instrument netBanking =
-                NetBankingPaymentV2Instrument.builder()
-                        .bankId("bank")
-                        .merchantUserId("user")
-                        .build();
-        JsonNode netBankingJson = mapper.valueToTree(netBanking);
-        Assertions.assertEquals("bank", netBankingJson.path("bankId").textValue());
-        Assertions.assertFalse(netBankingJson.has("merchantUserId"));
-        assertEqualityContract(
-                netBanking,
-                NetBankingPaymentV2Instrument.builder()
-                        .bankId("bank")
-                        .merchantUserId("other")
-                        .build());
-    }
-
-    private static void assertEqualityContract(Object value, Object different) {
-        Assertions.assertEquals(value, value);
-        Assertions.assertEquals(value.hashCode(), value.hashCode());
-        Assertions.assertNotEquals(value, different);
-        Assertions.assertFalse(value.equals(null));
-        Assertions.assertFalse(value.equals(new Object()));
-        Assertions.assertNotNull(value.toString());
     }
 }

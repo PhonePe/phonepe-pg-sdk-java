@@ -48,8 +48,6 @@ public class PgPaymentRequest {
 
 	private String merchantOrderId;
 
-	private String merchantUserId;
-
 	private Long amount;
 
 	private MetaInfo metaInfo;
@@ -184,7 +182,6 @@ public class PgPaymentRequest {
 			String redirectUrl,
 			Long expireAfter) {
 		this(merchantOrderId, amount, metaInfo, constraints, expireAfter);
-		this.merchantUserId = merchantUserId;
 		this.paymentFlow = PgPaymentFlow.builder()
 				.paymentMode(
 						NetBankingPaymentV2Instrument.builder()
@@ -217,7 +214,6 @@ public class PgPaymentRequest {
 			List<InstrumentConstraint> constraints,
 			Long expireAfter) {
 		this(merchantOrderId, amount, metaInfo, constraints, expireAfter);
-		this.merchantUserId = merchantUserId;
 		this.paymentFlow = PgPaymentFlow.builder()
 				.paymentMode(
 						TokenPaymentV2Instrument.builder()
@@ -262,7 +258,6 @@ public class PgPaymentRequest {
 			String redirectUrl,
 			Long expireAfter) {
 		this(merchantOrderId, amount, metaInfo, constraints, expireAfter);
-		this.merchantUserId = merchantUserId;
 		this.paymentFlow = PgPaymentFlow.builder()
 				.paymentMode(
 						CardPaymentV2Instrument.builder()

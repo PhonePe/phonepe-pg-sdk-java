@@ -16,8 +16,6 @@
 package paymentInstrumentTests;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.phonepe.sdk.pg.common.models.request.PgPaymentRequest;
-import com.phonepe.sdk.pg.common.models.request.instruments.CardPaymentV2Instrument;
 import com.phonepe.sdk.pg.common.models.response.CallbackResponse;
 import com.phonepe.sdk.pg.common.models.response.InstrumentCombo;
 import com.phonepe.sdk.pg.common.models.response.OrderStatusResponse;
@@ -30,7 +28,6 @@ import com.phonepe.sdk.pg.subscription.v2.SubscriptionConstants;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import testsupport.HttpTestServer;
 
 class HermesModelMappingTest extends PaymentInstrumentBaseSetup {
 
@@ -54,50 +51,6 @@ class HermesModelMappingTest extends PaymentInstrumentBaseSetup {
     private static final String PAYMENT_DETAILS = """
             {"paymentDetails":[{"paymentMode":"CORPORATE_NET_BANKING","splitInstruments":%s}]}
             """.formatted(SPLIT_INSTRUMENTS);
-
-    @Test
-    void serializesSaveCardUsingHermesWireNameWithoutChangingBuilderApi() {
-        for (boolean saveCard : List.of(true, false)) {
-            CardPaymentV2Instrument instrument =
-                    CardPaymentV2Instrument.builder().savedCard(saveCard).build();
-            JsonNode json = customCheckoutClient.getObjectMapper().valueToTree(instrument);
-
-            Assertions.assertEquals(saveCard, json.path("saveCard").booleanValue());
-            Assertions.assertTrue(json.has("saveCard"));
-            Assertions.assertFalse(json.has("savedCard"));
-            Assertions.assertEquals(saveCard, instrument.isSavedCard());
-        }
-    }
-
-    @Test
-    void sendsMerchantUserIdOnlyAtRequestRootForCardTokenAndNetBanking() throws Exception {
-        httpServer.stub("POST", CustomCheckoutConstants.PAY_API,
-                HttpTestServer.response(200, "{\"state\":\"PENDING\"}"));
-
-        for (String userId : new String[] {"merchant-user", null}) {
-            for (PgPaymentRequest request : List.of(
-                    PgPaymentRequest.CardPayRequestBuilder().merchantOrderId(merchantOrderId)
-                            .merchantUserId(userId).amount(amount).build(),
-                    PgPaymentRequest.TokenPayRequestBuilder().merchantOrderId(merchantOrderId)
-                            .merchantUserId(userId).amount(amount).build(),
-                    PgPaymentRequest.NetBankingPayRequestBuilder().merchantOrderId(merchantOrderId)
-                            .merchantUserId(userId).amount(amount).build())) {
-                customCheckoutClient.pay(request);
-                var requests = httpServer.requestsFor("POST", CustomCheckoutConstants.PAY_API);
-                JsonNode body = customCheckoutClient.getObjectMapper().readTree(
-                        requests.get(requests.size() - 1).getBody().clone().readUtf8());
-
-                if (userId == null) {
-                    Assertions.assertFalse(body.has("merchantUserId"));
-                } else {
-                    Assertions.assertEquals(userId, body.path("merchantUserId").textValue());
-                }
-                Assertions.assertFalse(body.path("paymentFlow").path("paymentMode").has("merchantUserId"));
-                Assertions.assertEquals(amount, body.path("amount").longValue());
-                Assertions.assertEquals(merchantOrderId, body.path("merchantOrderId").textValue());
-            }
-        }
-    }
 
     @Test
     void mapsNewInstrumentAndRailSubtypesInOrderStatusAcrossClients() {
