@@ -27,6 +27,7 @@ public class CreditLinePaymentInstrumentV2Test {
     private static CreditLinePaymentInstrumentV2 sample() {
         return CreditLinePaymentInstrumentV2.builder()
                 .maskedAccountNumber("121212121212")
+                .unmaskedAccountNumber("343434343434")
                 .ifsc("AABE0000000")
                 .accountHolderName("accountHolderName")
                 .bankId("bankId")
@@ -47,12 +48,14 @@ public class CreditLinePaymentInstrumentV2Test {
     void settersAndGetters() {
         CreditLinePaymentInstrumentV2 instrument = new CreditLinePaymentInstrumentV2();
         instrument.setMaskedAccountNumber("121212121212");
+        instrument.setUnmaskedAccountNumber("343434343434");
         instrument.setIfsc("AABE0000000");
         instrument.setAccountHolderName("accountHolderName");
         instrument.setBankId("bankId");
         instrument.setProviderAccountType("providerAccountType");
 
         Assertions.assertEquals("121212121212", instrument.getMaskedAccountNumber());
+        Assertions.assertEquals("343434343434", instrument.getUnmaskedAccountNumber());
         Assertions.assertEquals("AABE0000000", instrument.getIfsc());
         Assertions.assertEquals("accountHolderName", instrument.getAccountHolderName());
         Assertions.assertEquals("bankId", instrument.getBankId());
@@ -76,6 +79,9 @@ public class CreditLinePaymentInstrumentV2Test {
 
         CreditLinePaymentInstrumentV2 other = sample();
         other.setMaskedAccountNumber("other");
+        Assertions.assertNotEquals(base, other);
+        other = sample();
+        other.setUnmaskedAccountNumber("other");
         Assertions.assertNotEquals(base, other);
         other = sample();
         other.setIfsc("other");
@@ -104,6 +110,8 @@ public class CreditLinePaymentInstrumentV2Test {
 
         CreditLinePaymentInstrumentV2 partial = CreditLinePaymentInstrumentV2.builder().build();
         partial.setMaskedAccountNumber("121212121212");
+        Assertions.assertNotEquals(partial, sample());
+        partial.setUnmaskedAccountNumber("343434343434");
         Assertions.assertNotEquals(partial, sample());
         partial.setIfsc("AABE0000000");
         Assertions.assertNotEquals(partial, sample());

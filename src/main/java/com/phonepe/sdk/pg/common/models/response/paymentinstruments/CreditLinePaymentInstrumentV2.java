@@ -26,6 +26,7 @@ import lombok.EqualsAndHashCode;
 public class CreditLinePaymentInstrumentV2 extends PaymentInstrumentV2 {
 
 	private String maskedAccountNumber;
+	private String unmaskedAccountNumber;
 	private String ifsc;
 	private String accountHolderName;
 	private String bankId;
@@ -38,12 +39,14 @@ public class CreditLinePaymentInstrumentV2 extends PaymentInstrumentV2 {
 	@Builder
 	public CreditLinePaymentInstrumentV2(
 			String maskedAccountNumber,
+			String unmaskedAccountNumber,
 			String ifsc,
 			String accountHolderName,
 			String bankId,
 			String providerAccountType) {
 		super(PaymentInstrumentType.CREDIT_LINE);
 		this.maskedAccountNumber = maskedAccountNumber;
+		this.unmaskedAccountNumber = unmaskedAccountNumber;
 		this.ifsc = ifsc;
 		this.accountHolderName = accountHolderName;
 		this.bankId = bankId;
