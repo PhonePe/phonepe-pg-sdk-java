@@ -26,7 +26,8 @@ import lombok.NoArgsConstructor;
 		@JsonSubTypes.Type(name = "UPI", value = UpiPaymentRail.class),
 		@JsonSubTypes.Type(name = "PG", value = PgPaymentRail.class),
 		@JsonSubTypes.Type(name = "PPI_WALLET", value = PpiWalletPaymentRail.class),
-		@JsonSubTypes.Type(name = "PPI_EGV", value = PpiEgvPaymentRail.class)
+		@JsonSubTypes.Type(name = "PPI_EGV", value = PpiEgvPaymentRail.class),
+		@JsonSubTypes.Type(name = "NACH", value = EnachPaymentRail.class)
 })
 @NoArgsConstructor
 @Data
@@ -39,6 +40,6 @@ public abstract class PaymentRail {
 	}
 
 	public enum PaymentRailType {
-		UPI, PG, PPI_WALLET, PPI_EGV
+		UPI, PG, PPI_WALLET, PPI_EGV, NACH
 	}
 }
