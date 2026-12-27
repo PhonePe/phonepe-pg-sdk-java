@@ -116,8 +116,7 @@ public class BaseEvent {
 		String targetApp = Optional.ofNullable(pgPaymentFlow)
 				.map(PgPaymentFlow::getPaymentMode)
 				.filter(
-						paymentMode -> paymentMode.getType()
-								.equals(PgV2InstrumentType.UPI_INTENT))
+						paymentMode -> PgV2InstrumentType.UPI_INTENT.equals(paymentMode.getType()))
 				.map(IntentPaymentV2Instrument.class::cast)
 				.map(IntentPaymentV2Instrument::getTargetApp)
 				.orElse(null);
@@ -334,15 +333,17 @@ public class BaseEvent {
 			PgPaymentRequest setupRequest,
 			String apiPath,
 			EventType eventName) {
-		// Extracting SubscriptionSetupPaymentFlow from the paymentFlow
-		SubscriptionSetupPaymentFlow setupPaymentFlow = (SubscriptionSetupPaymentFlow) setupRequest.getPaymentFlow();
+		// Extracting SubscriptionSetupPaymentFlow from the paymentFlow (null-safe: non-setup flows bind to null)
+		SubscriptionSetupPaymentFlow setupPaymentFlow = setupRequest
+				.getPaymentFlow() instanceof SubscriptionSetupPaymentFlow flow
+						? flow
+						: null;
 
 		// Extracting targetApp if the paymentMode is UPI_INTENT
 		String targetApp = Optional.ofNullable(setupPaymentFlow)
 				.map(SubscriptionSetupPaymentFlow::getPaymentMode)
 				.filter(
-						paymentMode -> paymentMode.getType()
-								.equals(PgV2InstrumentType.UPI_INTENT))
+						paymentMode -> PgV2InstrumentType.UPI_INTENT.equals(paymentMode.getType()))
 				.map(IntentPaymentV2Instrument.class::cast)
 				.map(IntentPaymentV2Instrument::getTargetApp)
 				.orElse(null);
@@ -400,8 +401,11 @@ public class BaseEvent {
 			PgPaymentRequest notifyRequest,
 			String apiPath,
 			EventType eventName) {
-		SubscriptionRedemptionPaymentFlow paymentFlow = (SubscriptionRedemptionPaymentFlow) notifyRequest
-				.getPaymentFlow();
+		// Extracting SubscriptionRedemptionPaymentFlow from the paymentFlow (null-safe: non-redemption flows bind to null)
+		SubscriptionRedemptionPaymentFlow paymentFlow = notifyRequest
+				.getPaymentFlow() instanceof SubscriptionRedemptionPaymentFlow flow
+						? flow
+						: null;
 		return BaseEvent.builder()
 				.eventName(eventName)
 				.eventTime(Instant.now()
@@ -417,7 +421,10 @@ public class BaseEvent {
 										SubscriptionEventData.builder()
 												.orderExpireAt(notifyRequest.getExpireAt())
 												.merchantSubscriptionId(
-														paymentFlow.getMerchantSubscriptionId())
+														Optional.ofNullable(paymentFlow)
+																.map(
+																		SubscriptionRedemptionPaymentFlow::getMerchantSubscriptionId)
+																.orElse(null))
 												.build())
 								.build())
 				.build();
