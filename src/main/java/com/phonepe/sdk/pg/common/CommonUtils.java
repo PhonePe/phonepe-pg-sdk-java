@@ -15,9 +15,10 @@
  */
 package com.phonepe.sdk.pg.common;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.codec.digest.DigestUtils;
 
@@ -66,7 +67,13 @@ public class CommonUtils {
 	}
 
 	public boolean isCallbackValid(String username, String password, String authorization) {
+		if (authorization == null) {
+			return false;
+		}
 		String sha256hash = calculateSha256(username, password);
-		return Objects.equals(sha256hash, authorization);
+		// Compare in constant time: the digest is derived from the webhook secret, so a
+		// comparison that returns as soon as a byte differs leaks how much of a guess was right.
+		return MessageDigest.isEqual(
+				sha256hash.getBytes(StandardCharsets.UTF_8), authorization.getBytes(StandardCharsets.UTF_8));
 	}
 }
